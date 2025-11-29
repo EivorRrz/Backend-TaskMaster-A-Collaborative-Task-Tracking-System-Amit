@@ -10,6 +10,12 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Request logging middleware
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
+  next();
+});
+
 // Serve uploaded files
 app.use('/uploads', express.static('uploads'));
 
@@ -28,9 +34,31 @@ app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/teams', require('./routes/teams'));
 app.use('/api/comments', require('./routes/comments'));
 
+// Root endpoint
+app.get('/', (req, res) => {
+  res.json({
+    message: 'Task Tracker API',
+    version: '1.0.0',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      users: '/api/users',
+      tasks: '/api/tasks',
+      teams: '/api/teams',
+      comments: '/api/comments'
+    }
+  });
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Task Tracker API is running' });
+  res.json({
+    status: 'OK',
+    message: 'Task Tracker API is running',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    environment: process.env.NODE_ENV || 'development'
+  });
 });
 
 // Error handling middleware
